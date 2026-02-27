@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Cart Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900">
+    <main class="mx-auto max-w-6xl p-4 md:p-8">
+      <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold md:text-3xl">Shopping Cart Management</h1>
+          <p class="text-sm text-slate-600 md:text-base">Vanilla JavaScript + Tailwind CSS</p>
+        </div>
+        <button
+          id="add-item-btn"
+          class="rounded-xl bg-slate-900 px-4 py-2.5 text-white transition hover:bg-slate-700"
+        >
+          + Add Item
+        </button>
+      </header>
+
+      <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="space-y-4 lg:col-span-2">
+          <div id="cart-list" class="space-y-4"></div>
+          <p id="empty-state" class="hidden rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+            Your cart is empty. Add an item to get started.
+          </p>
+        </div>
+
+        <aside class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <h2 class="mb-4 text-lg font-semibold">Order Summary</h2>
+
+          <div class="mb-4 flex gap-2">
+            <input
+              id="promo-input"
+              type="text"
+              placeholder="Promo code"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none ring-0 placeholder:text-slate-400 focus:border-slate-500"
+            />
+            <button
+              id="apply-promo-btn"
+              class="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-500"
+            >
+              Apply
+            </button>
+          </div>
+
+          <div id="applied-promo-wrapper" class="mb-4 hidden rounded-lg bg-indigo-50 p-2 text-sm text-indigo-700">
+            <div class="flex items-center justify-between">
+              <span id="applied-promo-label"></span>
+              <button
+                id="remove-promo-btn"
+                class="rounded px-2 py-0.5 text-indigo-700 hover:bg-indigo-100"
+                aria-label="Remove promo code"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Subtotal</span>
+              <span id="subtotal-amount">$0.00</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Shipping</span>
+              <span id="shipping-amount">$0.00</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Discount</span>
+              <span id="discount-amount" class="text-emerald-600">-$0.00</span>
+            </div>
+            <hr class="my-2 border-slate-200" />
+            <div class="flex items-center justify-between text-base font-semibold">
+              <span>Total</span>
+              <span id="total-amount">$0.00</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div
+      id="item-modal"
+      popover
+      class="w-[92vw] max-w-xl rounded-2xl bg-white p-5 shadow-xl backdrop:bg-black/35"
+    >
+      <div class="mb-4 flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-semibold">Add Item</h3>
+        <button
+          id="close-modal-btn"
+          class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100"
+          popovertarget="item-modal"
+          popovertargetaction="hide"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="item-form" class="space-y-3">
+        <input type="hidden" id="item-id" />
+        <div>
+          <label for="item-name" class="mb-1 block text-sm font-medium">Name</label>
+          <input id="item-name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="item-price" class="mb-1 block text-sm font-medium">Price ($)</label>
+            <input id="item-price" type="number" min="0.01" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 outline-none" />
+          </div>
+          <div>
+            <label for="item-limit" class="mb-1 block text-sm font-medium">Order Limit</label>
+            <input id="item-limit" type="number" min="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="item-image" class="mb-1 block text-sm font-medium">Image URL</label>
+          <input id="item-image" type="url" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 outline-none" />
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button type="button" data-default-image="0" class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50">Default 1</button>
+            <button type="button" data-default-image="1" class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50">Default 2</button>
+            <button type="button" data-default-image="2" class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50">Default 3</button>
+            <button type="button" data-default-image="3" class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50">Default 4</button>
+          </div>
+        </div>
+        <div>
+          <label for="item-description" class="mb-1 block text-sm font-medium">Description</label>
+          <textarea id="item-description" rows="3" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            class="rounded-xl border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50"
+            popovertarget="item-modal"
+            popovertargetaction="hide"
+          >
+            Cancel
+          </button>
+          <button id="save-item-btn" type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script src="./index.js"></script>
+  </body>
+</html>
